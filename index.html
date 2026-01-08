@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>大稻埕校外教學｜互動式學習單（A1+ / B1+）</title>
+  <style>
+    :root{ --radius:16px; --pad:14px; --shadow: 0 10px 30px rgba(0,0,0,.08); --border: 1px solid rgba(0,0,0,.08); }
+    *{box-sizing:border-box}
+    body{ margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "PingFang TC","Noto Sans TC","Microsoft JhengHei", Arial; background:#fafafa; color:#111; }
+    header{ position:sticky; top:0; z-index:5; backdrop-filter:saturate(180%) blur(10px); background:rgba(250,250,250,.85); border-bottom: var(--border); }
+    .wrap{ max-width:980px; margin:0 auto; padding: 10px 14px; }
+    h1{ font-size:18px; margin:6px 0; }
+    .sub{ font-size:13px; opacity:.8; margin:0 0 8px; }
+    .bar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; padding: 8px 0 10px; }
+    .seg{ display:flex; border: var(--border); border-radius:999px; overflow:hidden; background:white; box-shadow: var(--shadow); }
+    .seg button{ border:0; padding:10px 14px; background:transparent; cursor:pointer; font-weight:650; font-size:14px; }
+    .seg button.active{ background:#111; color:#fff; }
+    .btns{ display:flex; gap:8px; flex-wrap:wrap; }
+    button.action{ border: var(--border); border-radius: 12px; padding:10px 12px; background:white; cursor:pointer; box-shadow: var(--shadow); font-weight:650; }
+    button.action.danger{ border-color: rgba(200,0,0,.25); }
+    main{ padding: 14px; }
+    .card{ background:white; border: var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); margin: 12px 0; }
+    .grid{ display:grid; grid-template-columns: 1fr; gap:12px; }
+    @media (min-width: 820px){ .grid.two{ grid-template-columns: 1fr 1fr; } }
+    .muted{ font-size:13px; opacity:.8; }
+    .k{ font-weight:700; }
+    label{ display:block; font-size:13px; font-weight:700; margin: 6px 0; }
+    input[type="text"], input[type="number"], textarea, select{
+      width:100%; padding:10px 12px; border-radius: 12px; border: var(--border); background:#fff;
+      font-size: 14px;
+    }
+    textarea{ min-height: 92px; resize: vertical; }
+    .row{ display:grid; grid-template-columns: 1fr; gap:10px; }
+    @media (min-width: 680px){ .row.cols3{ grid-template-columns: 1fr 1fr 1fr; } .row.cols2{ grid-template-columns: 1fr 1fr; } }
+    .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .chip{ border: var(--border); border-radius: 999px; padding: 8px 10px; background:#fff; cursor:pointer; user-select:none; font-size:13px; }
+    .chip[data-on="1"]{ background:#111; color:#fff; }
+    .photo{ display:flex; flex-direction:column; gap:8px; }
+    .thumb{ width:100%; max-height:260px; object-fit:cover; border-radius: 14px; border: var(--border); background:#f2f2f2; }
+    .small{ font-size:12px; opacity:.75; }
+    .hr{ height:1px; background:rgba(0,0,0,.08); margin: 10px 0; }
+    .titleRow{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .pill{ font-size:12px; padding:4px 10px; border-radius:999px; border: var(--border); background:#fff; }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace; font-size:12px; }
+    .toast{ position:fixed; left:50%; bottom:16px; transform:translateX(-50%); background:#111; color:#fff; padding:10px 14px; border-radius: 999px; opacity:0; pointer-events:none; transition:opacity .25s ease; }
+    .toast.on{ opacity:1; }
+    .hide{ display:none !important; }
+    @media print{
+      header, .btns, .seg{ display:none !important; }
+      body{ background:white; }
+      .card{ box-shadow:none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="titleRow">
+        <h1>大稻埕／台北年貨大街｜互動式學習單</h1>
+        <span class="pill" id="autosavePill">已自動儲存</span>
+      </div>
+      <p class="sub">同一份程式包含兩個版本：A1+（簡單）／B1+（進階）。可在手機或電腦瀏覽器直接使用。</p>
+      <div class="bar">
+        <div class="seg" role="tablist" aria-label="程度切換">
+          <button id="tabA1" class="active" type="button" aria-selected="true">A1+</button>
+          <button id="tabB1" type="button" aria-selected="false">B1+</button>
+        </div>
+        <div class="btns">
+          <span class="pill" id="liffBadge" style="align-self:center;">—</span>
+<button class="action" type="button" id="btnLineShare" disabled>LINE 分享到聊天室</button>
+<button class="action" type="button" id="btnExport">匯出作答（JSON）</button>
+          <button class="action" type="button" id="btnCopySummary">複製課堂分享稿</button>
+          <button class="action" type="button" onclick="window.print()">列印</button>
+          <button class="action danger" type="button" id="btnReset">清除全部作答</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- A1+ -->
+    <section id="viewA1">
+      <div class="card">
+        <h2 style="margin:0 0 8px; font-size:18px;">A1+：在年貨大街找東西、問價錢、記錄口感</h2>
+        <p class="muted" style="margin:0;">
+          大稻埕（dàdàochéng）的年貨大街（niánhuò dàjiē）是過年很有名的地方。請你找一找下面的東西，問老闆「一斤多少錢？」也可以吃吃看。
+        </p>
+        <div class="hr"></div>
+        <p class="muted" style="margin:0;">
+          <span class="k">斤（jīn）= 600g</span>　
+          <span class="k">Word Bank</span>：硬（hard）、軟（soft）、脆（crispy）、濃（strong flavor）、淡（plain flavor）
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="titleRow">
+          <h3 style="margin:0; font-size:16px;">口感詞彙（點一下可選）</h3>
+          <span class="small">這些也可以用在每一題的「口感」</span>
+        </div>
+        <div class="chips" id="bankChips"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px; font-size:16px;">任務：找到 6 種年貨（每一題都可以上傳照片）</h3>
+        <div id="a1Items"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:16px;">大稻埕地圖</h3>
+        <p class="muted" style="margin:0 0 10px;">
+          你可以把紙本地圖拍照上傳，或貼上你找到的 Google Maps 連結。
+        </p>
+        <div class="row cols2">
+          <div class="photo">
+            <label>地圖照片</label>
+            <input type="file" accept="image/*" id="a1MapFile" />
+            <img class="thumb" id="a1MapPreview" alt="地圖預覽" />
+          </div>
+          <div>
+            <label>地圖連結（可選）</label>
+            <input type="text" id="a1MapLink" placeholder="貼上連結" />
+            <label style="margin-top:12px;">今天你最想推薦的一樣年貨是？為什麼？（可用中文/英文）</label>
+            <textarea id="a1Rec"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- B1+ -->
+    <section id="viewB1" class="hide">
+      <div class="card">
+        <h2 style="margin:0 0 8px; font-size:18px;">B1+：看見大稻埕的歷史＋春節文化觀察</h2>
+        <p class="muted" style="margin:0;">
+          大稻埕是臺北很早發展的地方之一。每年春節前後，這裡有「年貨大街」，很多人會來逛逛、買年貨、感受過年氣氛。今天請你完成兩個任務，回到學校後跟同學分享。
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="titleRow">
+          <h3 style="margin:0; font-size:16px;">任務一：春節佈置與裝飾觀察</h3>
+          <span class="pill">拍照＋簡短介紹</span>
+        </div>
+        <p class="muted" style="margin:8px 0 12px;">
+          請你在年貨大街找一找跟春節有關的佈置和裝飾（例如：春聯、燈籠……），拍照並記錄你看到的內容。回到學校以後，請你介紹一下。
+        </p>
+        <div class="row cols2">
+          <div class="photo">
+            <label>照片（可多次上傳）</label>
+            <input type="file" accept="image/*" id="b1DecorFiles" multiple />
+            <div id="b1DecorGallery" class="grid two"></div>
+            <div class="small">提示：手機可能無法直接從「本機檔案」叫出相機；你也可以先拍照再上傳。</div>
+          </div>
+          <div>
+            <label>你拍到哪些裝飾？（列點或句子）</label>
+            <textarea id="b1DecorNotes" placeholder="例：春聯上寫……；燈籠的顏色是……；我覺得這代表……"></textarea>
+            <label style="margin-top:12px;">回到學校要怎麼介紹？（30–60 秒）</label>
+            <textarea id="b1DecorSpeech" placeholder="例：我在年貨大街看到……它通常代表……我覺得……"></textarea>
+            <label style="margin-top:12px;">你把照片分享到了哪裡？（可選）</label>
+            <input type="text" id="b1ShareLink" placeholder="貼上貼文連結（IG/FB/雲端相簿…）" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="titleRow">
+          <h3 style="margin:0; font-size:16px;">任務二：龍年吉祥話／裝飾蒐集</h3>
+          <span class="pill">找語言＋解釋意義</span>
+        </div>
+        <p class="muted" style="margin:8px 0 12px;">
+          請你在年貨大街中搜集跟「龍年」有關的吉祥話與裝飾，並說明它代表的意思或意義。上課時與同學分享。
+        </p>
+        <div id="b1Phrases"></div>
+        <div class="hr"></div>
+        <div class="row cols2">
+          <div>
+            <label>你覺得「吉祥話」最常出現在哪裡？為什麼？</label>
+            <textarea id="b1Reflection1"></textarea>
+          </div>
+          <div>
+            <label>如果要用一句話介紹「年貨大街」給朋友，你會怎麼說？</label>
+            <textarea id="b1Reflection2"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:16px;">大稻埕地圖</h3>
+        <p class="muted" style="margin:0 0 10px;">
+          你可以把紙本地圖拍照上傳，或貼上你使用的地圖連結。
+        </p>
+        <div class="row cols2">
+          <div class="photo">
+            <label>地圖照片</label>
+            <input type="file" accept="image/*" id="b1MapFile" />
+            <img class="thumb" id="b1MapPreview" alt="地圖預覽" />
+          </div>
+          <div>
+            <label>地圖連結（可選）</label>
+            <input type="text" id="b1MapLink" placeholder="貼上連結" />
+            <label style="margin-top:12px;">你今天觀察到的大稻埕「歷史感」是什麼？（例：建築、店家、街道…）</label>
+            <textarea id="b1History"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="card">
+      <div class="titleRow">
+        <h3 style="margin:0; font-size:16px;">作答狀態</h3>
+        <span class="mono" id="statusText">—</span>
+      </div>
+      <p class="muted" style="margin:8px 0 0;">
+        這份學習單會把你的作答存在瀏覽器（localStorage）中；同一台裝置、同一個瀏覽器下次打開仍會保留。若要交作業，請按「匯出作答（JSON）」傳給老師。
+      </p>
+    </div>
+
+  </main>
+
+  <div class="toast" id="toast">已完成</div>
+
+<script>
+(() => {
+  const LS_KEY = "dadaocheng_fieldtrip_v1";
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  const toast = (msg="已完成") => {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    setTimeout(()=>t.classList.remove("on"), 1200);
+  };
+
+  const bank = [
+    {k:"硬", zh:"硬", en:"hard"},
+    {k:"軟", zh:"軟", en:"soft"},
+    {k:"脆", zh:"脆", en:"crispy/crunchy"},
+    {k:"濃", zh:"濃", en:"strong flavor"},
+    {k:"淡", zh:"淡", en:"plain flavor"},
+  ];
+
+  const emptyState = () => ({
+    version: 1,
+    active: "A1",
+    a1: {
+      items: Array.from({length:6}, (_,i)=>({
+        idx:i+1, name:"", price_per_jin:"", taste:[], note:"", photo:null
+      })),
+      map_photo:null, map_link:"", recommend:""
+    },
+    b1: {
+      decor_photos: [],
+      decor_notes:"",
+      decor_speech:"",
+      share_link:"",
+      phrases: Array.from({length:6}, ()=>({ phrase:"", where:"", meaning:"", photo:null })),
+      reflection1:"",
+      reflection2:"",
+      map_photo:null, map_link:"", history:""
+    },
+    updated_at: new Date().toISOString()
+  });
+
+  const load = () => {
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      if(!raw) return emptyState();
+      const obj = JSON.parse(raw);
+      // basic repair
+      const base = emptyState();
+      return {
+        ...base,
+        ...obj,
+        a1: { ...base.a1, ...(obj.a1||{}), items: (obj.a1?.items?.length===6? obj.a1.items: base.a1.items) },
+        b1: { ...base.b1, ...(obj.b1||{}),
+              phrases: (obj.b1?.phrases?.length? obj.b1.phrases: base.b1.phrases),
+              decor_photos: (obj.b1?.decor_photos||[])
+        }
+      };
+    }catch(e){
+      return emptyState();
+    }
+  };
+
+  let state = load();
+
+  const save = (silent=false) => {
+    state.updated_at = new Date().toISOString();
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    $("#statusText").textContent = `最後儲存：${new Date(state.updated_at).toLocaleString()}`;
+    if(!silent) toast("已自動儲存");
+  };
+
+  const setActive = (which) => {
+    state.active = which;
+    $("#tabA1").classList.toggle("active", which==="A1");
+    $("#tabB1").classList.toggle("active", which==="B1");
+    $("#viewA1").classList.toggle("hide", which!=="A1");
+    $("#viewB1").classList.toggle("hide", which!=="B1");
+    $("#tabA1").setAttribute("aria-selected", which==="A1" ? "true":"false");
+    $("#tabB1").setAttribute("aria-selected", which==="B1" ? "true":"false");
+    save(true);
+  };
+
+  // Helpers: image -> dataURL
+  const fileToDataURL = (file) => new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(fr.result);
+    fr.onerror = rej;
+    fr.readAsDataURL(file);
+  });
+
+  // --- A1 UI ---
+  const renderBank = () => {
+    const box = $("#bankChips");
+    box.innerHTML = "";
+    bank.forEach(b=>{
+      const el = document.createElement("div");
+      el.className = "chip";
+      el.textContent = `${b.zh} (${b.en})`;
+      el.dataset.on = "0";
+      el.addEventListener("click", ()=>{
+        el.dataset.on = (el.dataset.on==="1" ? "0":"1");
+      });
+      box.appendChild(el);
+    });
+  };
+
+  const renderA1Items = () => {
+    const root = $("#a1Items");
+    root.innerHTML = "";
+    state.a1.items.forEach((it, idx)=>{
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.boxShadow = "none";
+      card.style.border = "1px solid rgba(0,0,0,.08)";
+
+      card.innerHTML = `
+        <div class="titleRow">
+          <h4 style="margin:0; font-size:15px;">❶❷❸❹❺❻ 第 ${idx+1} 題</h4>
+          <span class="pill">問：一斤多少錢？</span>
+        </div>
+        <div class="row cols3" style="margin-top:10px;">
+          <div class="photo">
+            <label>照片</label>
+            <input type="file" accept="image/*" data-k="a1-photo-${idx}" />
+            <img class="thumb" alt="照片預覽" data-k="a1-preview-${idx}" />
+            <div class="small">（可選）上傳你拍到的攤位或年貨照片</div>
+          </div>
+          <div>
+            <label>名字</label>
+            <input type="text" placeholder="例：魷魚絲、花生糖…" data-k="a1-name-${idx}" />
+            <label style="margin-top:12px;">一斤多少錢？（可用數字）</label>
+            <input type="text" placeholder="例：300 元" data-k="a1-price-${idx}" />
+            <label style="margin-top:12px;">口感（可多選）</label>
+            <div class="chips" data-k="a1-taste-${idx}"></div>
+          </div>
+          <div>
+            <label>補充（可選）</label>
+            <textarea placeholder="例：味道很濃、很甜、老闆說是…我喜歡/不喜歡…" data-k="a1-note-${idx}"></textarea>
+            <div class="small">小提醒：你也可以用英文寫。</div>
+          </div>
+        </div>
+      `;
+      root.appendChild(card);
+
+      // fill values + wire
+      const nameI = card.querySelector(`[data-k="a1-name-${idx}"]`);
+      const priceI = card.querySelector(`[data-k="a1-price-${idx}"]`);
+      const noteI = card.querySelector(`[data-k="a1-note-${idx}"]`);
+      const fileI = card.querySelector(`[data-k="a1-photo-${idx}"]`);
+      const prev = card.querySelector(`[data-k="a1-preview-${idx}"]`);
+      const tasteBox = card.querySelector(`[data-k="a1-taste-${idx}"]`);
+
+      nameI.value = it.name || "";
+      priceI.value = it.price_per_jin || "";
+      noteI.value = it.note || "";
+
+      // tastes
+      tasteBox.innerHTML = "";
+      bank.forEach(b=>{
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.textContent = b.zh;
+        chip.dataset.on = (it.taste||[]).includes(b.zh) ? "1":"0";
+        chip.addEventListener("click", ()=>{
+          chip.dataset.on = (chip.dataset.on==="1" ? "0":"1");
+          const picks = bank.filter((_,i)=> tasteBox.children[i].dataset.on==="1").map(x=>x.zh);
+          state.a1.items[idx].taste = picks;
+          save(true);
+        });
+        tasteBox.appendChild(chip);
+      });
+
+      // photo preview
+      if(it.photo){
+        prev.src = it.photo;
+        prev.classList.remove("hide");
+      }else{
+        prev.removeAttribute("src");
+      }
+
+      nameI.addEventListener("input", ()=>{ state.a1.items[idx].name = nameI.value; save(true); });
+      priceI.addEventListener("input", ()=>{ state.a1.items[idx].price_per_jin = priceI.value; save(true); });
+      noteI.addEventListener("input", ()=>{ state.a1.items[idx].note = noteI.value; save(true); });
+
+      fileI.addEventListener("change", async ()=>{
+        const f = fileI.files?.[0];
+        if(!f) return;
+        const data = await fileToDataURL(f);
+        state.a1.items[idx].photo = data;
+        prev.src = data;
+        save(true);
+      });
+    });
+  };
+
+  const wireA1Map = () => {
+    const f = $("#a1MapFile");
+    const p = $("#a1MapPreview");
+    const l = $("#a1MapLink");
+    const r = $("#a1Rec");
+
+    if(state.a1.map_photo){ p.src = state.a1.map_photo; }
+    l.value = state.a1.map_link || "";
+    r.value = state.a1.recommend || "";
+
+    f.addEventListener("change", async ()=>{
+      const file = f.files?.[0];
+      if(!file) return;
+      state.a1.map_photo = await fileToDataURL(file);
+      p.src = state.a1.map_photo;
+      save(true);
+    });
+    l.addEventListener("input", ()=>{ state.a1.map_link = l.value; save(true); });
+    r.addEventListener("input", ()=>{ state.a1.recommend = r.value; save(true); });
+  };
+
+  // --- B1 UI ---
+  const renderDecorGallery = () => {
+    const g = $("#b1DecorGallery");
+    g.innerHTML = "";
+    (state.b1.decor_photos||[]).forEach((src, i)=>{
+      const box = document.createElement("div");
+      box.className = "card";
+      box.style.margin="0";
+      box.style.boxShadow="none";
+      box.innerHTML = `
+        <img class="thumb" alt="裝飾照片 ${i+1}" src="${src}" />
+        <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+          <button class="action danger" type="button" data-del="${i}">刪除</button>
+        </div>
+      `;
+      box.querySelector("[data-del]").addEventListener("click", ()=>{
+        state.b1.decor_photos.splice(i,1);
+        save(true);
+        renderDecorGallery();
+      });
+      g.appendChild(box);
+    });
+  };
+
+  const wireB1Decor = () => {
+    const files = $("#b1DecorFiles");
+    const notes = $("#b1DecorNotes");
+    const speech = $("#b1DecorSpeech");
+    const link = $("#b1ShareLink");
+
+    notes.value = state.b1.decor_notes || "";
+    speech.value = state.b1.decor_speech || "";
+    link.value = state.b1.share_link || "";
+    renderDecorGallery();
+
+    files.addEventListener("change", async ()=>{
+      const arr = Array.from(files.files||[]);
+      for(const f of arr){
+        const data = await fileToDataURL(f);
+        state.b1.decor_photos.push(data);
+      }
+      files.value = ""; // reset
+      save(true);
+      renderDecorGallery();
+    });
+    notes.addEventListener("input", ()=>{ state.b1.decor_notes = notes.value; save(true); });
+    speech.addEventListener("input", ()=>{ state.b1.decor_speech = speech.value; save(true); });
+    link.addEventListener("input", ()=>{ state.b1.share_link = link.value; save(true); });
+  };
+
+  const renderPhrases = () => {
+    const root = $("#b1Phrases");
+    root.innerHTML = "";
+    const head = document.createElement("div");
+    head.className = "muted";
+    head.style.marginBottom = "10px";
+    head.innerHTML = "建議至少填 3–6 筆（你可以只填你真的找到的）。";
+    root.appendChild(head);
+
+    state.b1.phrases.forEach((ph, idx)=>{
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.boxShadow = "none";
+      card.style.border = "1px solid rgba(0,0,0,.08)";
+      card.innerHTML = `
+        <div class="titleRow">
+          <h4 style="margin:0; font-size:15px;">第 ${idx+1} 筆</h4>
+          <span class="pill">龍年</span>
+        </div>
+        <div class="row cols3" style="margin-top:10px;">
+          <div>
+            <label>吉祥話／看到的文字</label>
+            <input type="text" data-k="ph-phrase-${idx}" placeholder="例：龍年行大運" />
+            <label style="margin-top:12px;">在哪裡看到？（店家／位置／商品）</label>
+            <input type="text" data-k="ph-where-${idx}" placeholder="例：某攤位的春聯" />
+          </div>
+          <div>
+            <label>代表的意思／你怎麼解釋？</label>
+            <textarea data-k="ph-meaning-${idx}" placeholder="例：祝福…／希望…"></textarea>
+          </div>
+          <div class="photo">
+            <label>照片（可選）</label>
+            <input type="file" accept="image/*" data-k="ph-file-${idx}" />
+            <img class="thumb" alt="照片預覽" data-k="ph-prev-${idx}" />
+          </div>
+        </div>
+      `;
+      root.appendChild(card);
+
+      const pI = card.querySelector(`[data-k="ph-phrase-${idx}"]`);
+      const wI = card.querySelector(`[data-k="ph-where-${idx}"]`);
+      const mI = card.querySelector(`[data-k="ph-meaning-${idx}"]`);
+      const fI = card.querySelector(`[data-k="ph-file-${idx}"]`);
+      const pv = card.querySelector(`[data-k="ph-prev-${idx}"]`);
+
+      pI.value = ph.phrase || "";
+      wI.value = ph.where || "";
+      mI.value = ph.meaning || "";
+      if(ph.photo){ pv.src = ph.photo; }
+
+      pI.addEventListener("input", ()=>{ state.b1.phrases[idx].phrase = pI.value; save(true); });
+      wI.addEventListener("input", ()=>{ state.b1.phrases[idx].where = wI.value; save(true); });
+      mI.addEventListener("input", ()=>{ state.b1.phrases[idx].meaning = mI.value; save(true); });
+      fI.addEventListener("change", async ()=>{
+        const f = fI.files?.[0];
+        if(!f) return;
+        state.b1.phrases[idx].photo = await fileToDataURL(f);
+        pv.src = state.b1.phrases[idx].photo;
+        save(true);
+      });
+    });
+  };
+
+  const wireB1Reflections = () => {
+    const r1 = $("#b1Reflection1");
+    const r2 = $("#b1Reflection2");
+    const mf = $("#b1MapFile");
+    const mp = $("#b1MapPreview");
+    const ml = $("#b1MapLink");
+    const his = $("#b1History");
+
+    r1.value = state.b1.reflection1 || "";
+    r2.value = state.b1.reflection2 || "";
+    ml.value = state.b1.map_link || "";
+    his.value = state.b1.history || "";
+    if(state.b1.map_photo) mp.src = state.b1.map_photo;
+
+    r1.addEventListener("input", ()=>{ state.b1.reflection1 = r1.value; save(true); });
+    r2.addEventListener("input", ()=>{ state.b1.reflection2 = r2.value; save(true); });
+    ml.addEventListener("input", ()=>{ state.b1.map_link = ml.value; save(true); });
+    his.addEventListener("input", ()=>{ state.b1.history = his.value; save(true); });
+
+    mf.addEventListener("change", async ()=>{
+      const f = mf.files?.[0];
+      if(!f) return;
+      state.b1.map_photo = await fileToDataURL(f);
+      mp.src = state.b1.map_photo;
+      save(true);
+    });
+  };
+
+  // --- Export / Summary / Reset ---
+  const download = (filename, text) => {
+    const blob = new Blob([text], {type:"application/json;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const buildShareScript = () => {
+    if(state.active === "A1"){
+      const lines = [];
+      lines.push("【大稻埕年貨大街｜A1+分享】");
+      const picks = state.a1.items.filter(x=> (x.name||x.price_per_jin||x.note||x.taste?.length||x.photo));
+      if(!picks.length) lines.push("我今天去年貨大街逛逛，看到很多好吃的年貨！");
+      picks.slice(0,6).forEach((x,i)=>{
+        const taste = (x.taste||[]).join("、");
+        lines.push(`${i+1}. ${x.name||"（未填）"}｜${x.price_per_jin||"（未填價錢）"}｜口感：${taste||"（未選）"}`);
+      });
+      if(state.a1.recommend?.trim()) lines.push(`我最想推薦：${state.a1.recommend.trim()}`);
+      if(state.a1.map_link?.trim()) lines.push(`地圖：${state.a1.map_link.trim()}`);
+      return lines.join("\n");
+    }else{
+      const lines = [];
+      lines.push("【大稻埕年貨大街｜B1+分享】");
+      if(state.b1.decor_speech?.trim()){
+        lines.push("任務一（春節裝飾）：");
+        lines.push(state.b1.decor_speech.trim());
+      }else if(state.b1.decor_notes?.trim()){
+        lines.push("任務一（春節裝飾）：");
+        lines.push(state.b1.decor_notes.trim());
+      }else{
+        lines.push("任務一（春節裝飾）：我看到春聯、燈籠等裝飾，讓我感覺很有年味。");
+      }
+      const phs = state.b1.phrases.filter(x=> (x.phrase||x.meaning||x.where||x.photo));
+      if(phs.length){
+        lines.push("\n任務二（龍年吉祥話／裝飾）：");
+        phs.slice(0,6).forEach((x,i)=>{
+          lines.push(`${i+1}. ${x.phrase||"（未填）"}｜${x.where||"（未填位置）"}｜意思：${(x.meaning||"（未填）").replace(/\n/g," ")}`);
+        });
+      }
+      if(state.b1.reflection2?.trim()) lines.push(`\n一句話介紹年貨大街：${state.b1.reflection2.trim()}`);
+      if(state.b1.map_link?.trim()) lines.push(`地圖：${state.b1.map_link.trim()}`);
+      return lines.join("\n");
+    }
+  };
+
+  $("#btnExport").addEventListener("click", ()=>{
+    save(true);
+    const fname = `dadaocheng_${state.active}_${new Date().toISOString().slice(0,10)}.json`;
+    download(fname, JSON.stringify(state, null, 2));
+    toast("已匯出 JSON");
+  });
+
+  $("#btnCopySummary").addEventListener("click", async ()=>{
+    const text = buildShareScript();
+    try{
+      await navigator.clipboard.writeText(text);
+      toast("已複製分享稿");
+    }catch(e){
+      // fallback
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      toast("已複製分享稿");
+    }
+  });
+
+  $("#btnReset").addEventListener("click", ()=>{
+    if(!confirm("確定要清除全部作答嗎？（此動作無法復原）")) return;
+    localStorage.removeItem(LS_KEY);
+    state = emptyState();
+    mount();
+    toast("已清除");
+  });
+
+  // Tabs
+  $("#tabA1").addEventListener("click", ()=> setActive("A1"));
+  $("#tabB1").addEventListener("click", ()=> setActive("B1"));
+
+  // Mount everything
+  const mount = () => {
+    renderBank();
+    renderA1Items();
+    wireA1Map();
+    wireB1Decor();
+    renderPhrases();
+    wireB1Reflections();
+    $("#statusText").textContent = `最後儲存：${new Date(state.updated_at).toLocaleString()}`;
+    setActive(state.active || "A1");
+  };
+
+  mount();
+})();
+</script>
+
+<!-- LINE LIFF (optional but recommended) -->
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+  // 1) 把下方 YOUR_LIFF_ID 改成你的 LIFF ID
+  // 2) 若不想強制登入，保持 liff.login() 註解即可
+  (async () => {
+    const LIFF_ID = "YOUR_LIFF_ID";
+    try{
+      await liff.init({ liffId: LIFF_ID });
+      console.log("LIFF ready. inClient =", liff.isInClient());
+      // 如需登入才能使用某些功能，取消註解：
+      // if (!liff.isLoggedIn()) liff.login();
+
+      // 顯示「在 LINE 內」提示（可選）
+      const badge = document.getElementById("liffBadge");
+      if (badge) {
+        badge.textContent = liff.isInClient() ? "在 LINE 內開啟" : "在瀏覽器開啟";
+      }
+
+      // Share Target Picker（可選）
+      const btnShare = document.getElementById("btnLineShare");
+      if (btnShare) {
+        btnShare.disabled = !liff.isApiAvailable("shareTargetPicker");
+        btnShare.addEventListener("click", async () => {
+          try{
+            const text = (typeof buildShareScript === "function") ? buildShareScript() : "大稻埕互動式學習單";
+            await liff.shareTargetPicker([{ type:"text", text }]);
+          }catch(e){
+            alert("分享失敗，可能是 LINE 版本不支援或權限限制。");
+            console.warn(e);
+          }
+        });
+      }
+
+    }catch(e){
+      console.warn("LIFF init failed:", e);
+      const badge = document.getElementById("liffBadge");
+      if (badge) badge.textContent = "LIFF 未初始化";
+    }
+  })();
+</script>
+
+</body>
+</html>
